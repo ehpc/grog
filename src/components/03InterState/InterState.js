@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 // каждый отдельный div как отдельное слово, окруженное своим индексом
 // например: 0privet0, 1privet1 и так далее
 
-function InterState() {
+const InterState = () => {
   const [input, setInput] = useState('');
   const [words, setWords] = useState([]);
 
@@ -31,6 +31,6 @@ function InterState() {
         ))}
     </>
   );
-}
+};
 
 export default InterState;

@@ -4,7 +4,7 @@ import { FETCH_URL_JSON_SERVER } from '../../constants';
 // Пример задания: сделайте запрос по ручке(FETCH_URL_JSON_SERVER)
 // Отрисуйте пришедшее имя в формате "Имя: Вася"(EXAMPLE_CLASS)
 
-function Example() {
+const Example = () => {
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -14,6 +14,6 @@ function Example() {
   }, [setData]);
 
   return <div>{data && `Имя: ${data.name}`}</div>;
-}
+};
 
 export default Example;

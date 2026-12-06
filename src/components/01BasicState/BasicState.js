@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 // Создайте input в который можно вводить текст
 // Затем создайте div в котором будет отображаться текст из инпута
-function BasicState() {
+const BasicState = () => {
   const [data, setData] = useState('');
 
   return (
@@ -13,6 +13,6 @@ function BasicState() {
       <div>{data}</div>
     </>
   );
-}
+};
 
 export default BasicState;

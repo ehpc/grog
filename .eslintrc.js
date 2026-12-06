@@ -26,6 +26,7 @@ module.exports = {
     'jasmine',
   ],
   rules: {
+    'react/function-component-definition': 'off',
     'react/jsx-filename-extension': [1, { extensions: ['.js'] }],
   },
 };
