@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.2'
-      - run: npx --yes --ignore-scripts yarn@1.22.22 upgrade --ignore-scripts --non-interactive
+      - run: |
+          npx --yes --ignore-scripts yarn@1.22.22 install --ignore-scripts --non-interactive
+          npx --yes --ignore-scripts yarn@1.22.22 upgrade --ignore-scripts --non-interactive
       - name: Commit resolved lockfile
         env:
           GH_TOKEN: ${{ github.token }}
