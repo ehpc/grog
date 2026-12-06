@@ -10,9 +10,8 @@ describe('inter-state', () => {
     cy.visit(ROUTE_INTER_STATE);
   });
   it('input can be modified', () => {
-    cy.get('input')
-      .type(text)
-      .should('have.value', text);
+    cy.get('input').type(text);
+    cy.get('input').should('have.value', text);
   });
   it('button can be clicked', () => {
     cy.get('button').click();
@@ -24,18 +23,16 @@ describe('inter-state', () => {
   });
   it('multiple clicks create multiple divs', () => {
     cy.get('input').type(text);
-    cy.get('button')
-      .click()
-      .click()
-      .click();
+    cy.get('button').click();
+    cy.get('button').click();
+    cy.get('button').click();
     cy.get('button ~ div').should('have.length', 3);
   });
   it('added elements have correct format', () => {
     cy.get('input').type(text);
-    cy.get('button')
-      .click()
-      .click()
-      .click();
+    cy.get('button').click();
+    cy.get('button').click();
+    cy.get('button').click();
     cy.get('button ~ div').each((el, i) => {
       logger.log(cy.wrap(el));
       cy.wrap(el).should('have.text', String(i) + text + i);

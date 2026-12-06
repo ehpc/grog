@@ -17,9 +17,8 @@ describe('inter-fetch', () => {
     });
   });
   it('input is valid', () => {
-    cy.get('input[value]')
-      .type(testValue)
-      .should('have.value', testValue);
+    cy.get('input[value]').type(testValue);
+    cy.get('input[value]').should('have.value', testValue);
   });
   it('form submission does not reload the page', () => {
     cy.get('input[value]').type(testValue);
