@@ -1,0 +1,35 @@
+name: Resolve lockfile
+on:
+  push:
+    branches:
+      - security/toolchain-update
+    paths:
+      - package.json
+      - .github/workflows/resolve.yml
+permissions:
+  contents: write
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    env:
+      npm_config_ignore_scripts: 'true'
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: |
+          npx --yes --ignore-scripts yarn@1.22.22 install --ignore-scripts --non-interactive
+          npx --yes --ignore-scripts yarn@1.22.22 upgrade --ignore-scripts --non-interactive
+      - name: Commit resolved lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          sha=$(gh api "repos/$REPOSITORY/contents/yarn.lock?ref=$BRANCH" --jq .sha)
+          base64 -w0 yarn.lock > "$RUNNER_TEMP/lock-base64"
+          gh api --method PUT "repos/$REPOSITORY/contents/yarn.lock" -f message='Resolve supported tooling dependencies' -f "branch=$BRANCH" -f "sha=$sha" -F "content=@$RUNNER_TEMP/lock-base64" --jq .commit.sha

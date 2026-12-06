@@ -34,7 +34,7 @@
     ]
   },
   "resolutions": {
-    "eslint/file-entry-cache": "8.0.0"
+    "eslint/file-entry-cache/flat-cache": "^4.0.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^5.11.2",
