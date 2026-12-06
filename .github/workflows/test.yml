@@ -35,6 +35,20 @@ jobs:
           test "$status" -eq 1
           grep -F 'Parsing error: Unexpected token ;' "$RUNNER_TEMP/lint-result"
       - run: npx --yes --ignore-scripts yarn@1.22.22 build
+      - name: Verify production environment and assets
+        run: |
+          PUBLIC_URL=/course/ REACT_APP_API_URL=http://127.0.0.1:3001 npx --yes --ignore-scripts yarn@1.22.22 build
+          grep -F 'href="/course/favicon.ico"' build/index.html
+          grep -F 'src="/course/assets/' build/index.html
+          grep -Fl 'http://127.0.0.1:3001' build/assets/*.js
+          npx --no-install vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          npx --no-install wait-on --timeout 60000 http-get://127.0.0.1:4173/course/
+          for asset in favicon.ico logo192.png logo512.png manifest.json robots.txt; do
+            curl --fail --silent "http://127.0.0.1:4173/course/$asset" > "$RUNNER_TEMP/$asset"
+            cmp "public/$asset" "$RUNNER_TEMP/$asset"
+          done
       - run: npx --no-install cypress install
       - run: npx --yes --ignore-scripts yarn@1.22.22 test
   audit:
