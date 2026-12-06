@@ -1,0 +1,40 @@
+name: Inspect ESLint cache compatibility
+on: push
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cache: ['8.0.0', '9.0.0', '10.0.0']
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Install scoped cache candidate
+        env:
+          CACHE_VERSION: ${{ matrix.cache }}
+        run: |
+          printf '{"private":true,"dependencies":{"eslint":"8.57.1"},"overrides":{"eslint":{"file-entry-cache":"%s"}}}\n' "$CACHE_VERSION" > package.json
+          npm install --ignore-scripts
+      - name: Verify actual ESLint content cache behavior
+        run: |
+          printf '{"env":{"node":true,"es2022":true},"rules":{"no-undef":"error"}}\n' > .eslintrc.json
+          printf 'const value = 1; console.log(value);\n' > input.js
+          cp -p input.js input.original
+          npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" input.js
+          DEBUG=eslint:cli-engine npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" input.js 2> "$RUNNER_TEMP/cache-debug"
+          grep -F "Skipping file since it hasn't changed" "$RUNNER_TEMP/cache-debug"
+          printf 'const value = 1; console.log(valux);\n' > input.js
+          touch -r input.original input.js
+          set +e
+          npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" input.js > "$RUNNER_TEMP/lint-result"
+          status=$?
+          set -e
+          test "$status" = 1
+          grep -F "'valux' is not defined" "$RUNNER_TEMP/lint-result"
+      - name: Audit candidate dependencies
+        if: always()
+        run: npm audit
