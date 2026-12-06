@@ -1,0 +1,49 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: npx --yes --ignore-scripts yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive
+      - run: npx --no-install eslint --ignore-pattern '!.eslintrc.js' .
+      - name: Verify ESLint content cache
+        run: |
+          fixture=src/components/00Example/__cache_compatibility__.js
+          trap 'rm -f "$fixture"' EXIT
+          printf '/* eslint-disable */\nconst x = 123;\n' > "$fixture"
+          cp -p "$fixture" "$RUNNER_TEMP/lint-original"
+          npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" "$fixture"
+          DEBUG=eslint:cli-engine npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" "$fixture" 2> "$RUNNER_TEMP/lint-debug"
+          grep -F "Skipping file since it hasn't changed" "$RUNNER_TEMP/lint-debug"
+          printf '/* eslint-disable */\nconst x =   ;\n' > "$fixture"
+          touch -r "$RUNNER_TEMP/lint-original" "$fixture"
+          set +e
+          npx --no-install eslint --cache --cache-strategy content --cache-location "$RUNNER_TEMP/lint-cache" "$fixture" > "$RUNNER_TEMP/lint-result"
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -F 'Parsing error: Unexpected token ;' "$RUNNER_TEMP/lint-result"
+      - run: npx --yes --ignore-scripts yarn@1.22.22 build
+      - run: npx --no-install cypress install
+      - run: npx --yes --ignore-scripts yarn@1.22.22 test
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: npx --yes --ignore-scripts yarn@1.22.22 audit --json
