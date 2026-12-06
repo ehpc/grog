@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cache: ['8.0.0', '9.0.0', '10.0.0']
+        cache: ['4.0.1']
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -17,8 +17,13 @@ jobs:
         env:
           CACHE_VERSION: ${{ matrix.cache }}
         run: |
-          printf '{"private":true,"dependencies":{"eslint":"8.57.1"},"overrides":{"eslint":{"file-entry-cache":"%s"}}}\n' "$CACHE_VERSION" > package.json
+          printf '{"private":true,"dependencies":{"eslint":"8.57.1"},"overrides":{"file-entry-cache":{"flat-cache":"%s"}}}\n' "$CACHE_VERSION" > package.json
           npm install --ignore-scripts
+      - name: Inspect cache APIs
+        run: |
+          npm ls file-entry-cache flat-cache
+          cat "$(node -p "require.resolve('file-entry-cache')")"
+          cat "$(node -p "require.resolve('flat-cache')")"
       - name: Verify actual ESLint content cache behavior
         run: |
           printf '{"env":{"node":true,"es2022":true},"rules":{"no-undef":"error"}}\n' > .eslintrc.json
