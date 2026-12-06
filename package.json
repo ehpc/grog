@@ -14,11 +14,11 @@
   "scripts": {
     "start": "vite --host 127.0.0.1 --port 3000 --strictPort",
     "build": "vite build",
-    "test": "cross-env REACT_APP_API_URL=http://localhost:3001 run-p --race start srv test:e2e",
-    "test:e2e": "wait-on http-get://127.0.0.1:3000/ http-get://127.0.0.1:3001/posts && cypress run",
+    "test": "cross-env REACT_APP_API_URL=http://127.0.0.1:3001 run-p --race start srv test:e2e",
+    "test:e2e": "wait-on --timeout 60000 http-get://127.0.0.1:3000/ http-get://127.0.0.1:3001/posts && cypress run",
     "cy": "cypress open",
-    "srv": "json-server --watch db.json --port 3001",
-    "grog": "cross-env REACT_APP_API_URL=http://localhost:3001 run-p start cy srv",
+    "srv": "json-server --watch db.json --host 127.0.0.1 --port 3001",
+    "grog": "cross-env REACT_APP_API_URL=http://127.0.0.1:3001 run-p start cy srv",
     "lint": "eslint --ignore-pattern '!.eslintrc.js' . --fix"
   },
   "browserslist": {
@@ -32,6 +32,9 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "resolutions": {
+    "eslint/file-entry-cache": "8.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^5.11.2",
